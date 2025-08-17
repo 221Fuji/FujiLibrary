@@ -9,6 +9,9 @@ public class GridSpaceManager : MonoBehaviour
     // 各セルに含まれる OBB ヒットボックスの集合
     private readonly Dictionary<Vector3Int, List<HitboxOBB>> _grid = new();
 
+    /// <summary>
+    /// 各グリッド内の当たり判定を要素とする
+    /// </summary>
     public Dictionary<Vector3Int, List<HitboxOBB>> Grid { get => _grid; }
 
     private void Awake()
@@ -70,7 +73,6 @@ public class GridSpaceManager : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        Gizmos.color = new Color(0f, 1f, 0f, 0.1f); // 半透明の緑
         foreach (var kvp in _grid)
         {
             Vector3Int cell = kvp.Key;
@@ -81,9 +83,11 @@ public class GridSpaceManager : MonoBehaviour
             );
 
             // セルの枠
-            Gizmos.DrawCube(center, Vector3.one * _cellSize);
+            Gizmos.color = new Color(0f, 1f, 0f, 0.2f);
+            Gizmos.DrawWireCube(center, Vector3.one * _cellSize);
 
             //周辺セル(衝突検出範囲)の枠
+            Gizmos.color = new Color(1f, 0f, 1f, 0.2f);
             Gizmos.DrawWireCube(center, Vector3.one * _cellSize * 3);
         }
     }

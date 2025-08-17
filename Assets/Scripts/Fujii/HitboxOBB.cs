@@ -11,12 +11,17 @@ public class HitboxOBB : MonoBehaviour
 {
     [Header("ローカル空間でのサイズ(中心原点)")]
     [SerializeField] private Vector3 size = Vector3.one;
-    [SerializeField] private UnityEvent<HitboxOBB> _onHit;
+    [SerializeField] private UnityEvent<List<HitboxOBB>> _onHit;
 
     /// <summary>
     /// 衝突しているか
     /// </summary>
     public bool IsHitting { get; private set; }
+
+    /// <summary>
+    /// 衝突している他のHitbox
+    /// </summary>
+    public List<HitboxOBB> CollidingHitboxes { get; private set; } = new ();
 
     /// <summary> 現在占有しているセル群（8頂点から算出） </summary>
     public Vector3Int CurrentCell { get; private set; }
@@ -45,19 +50,34 @@ public class HitboxOBB : MonoBehaviour
         // 位置/回転/スケール変化に応じてセル再登録
         UpdateGridCell();
 
+        //衝突状況を更新
+        UpdateCollisionStatus();
+    }
+
+    //衝突状況の更新
+    private void UpdateCollisionStatus()
+    {
+        //衝突状況をリセット
+        CollidingHitboxes.Clear();
+        bool isHitting = false;
+
         // 近傍のみ衝突チェック
         var neighbors = GridSpaceManager.Instance.GetNearby(this);
-        bool isHitting = false;
         foreach (var other in neighbors)
         {
             if (IntersectsOBB_SAT(this, other))
             {
                 isHitting = true;
-
-                // 衝突時のコールバック
-                _onHit.Invoke(other);
+                CollidingHitboxes.Add(other);
             }
         }
+
+        // 衝突時のコールバック
+        if (isHitting)
+        {
+            _onHit?.Invoke(CollidingHitboxes);
+        }
+
         IsHitting = isHitting;
     }
 
